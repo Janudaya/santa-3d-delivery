@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Santa's 3D Village Delivery — Realistic 3D Christmas Adventure</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <div id="viewport"></div>
+
+    <!-- Top HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-left">
+        <div class="hud-hearts" id="hud-hearts" title="Health"></div>
+        <div class="hud-stat" title="Cookies Collected">
+          <span>🍪</span>
+          <span id="hud-cookies">0</span>
+        </div>
+        <div class="hud-stat" title="Golden Stars">
+          <span class="star-glyph">★</span>
+          <span id="hud-stars">0/3</span>
+        </div>
+        <div class="hud-stat" title="Chimneys Delivered">
+          <span>🎁</span>
+          <span id="hud-gifts">0/5</span>
+        </div>
+        <div class="hud-light-wrap" title="Santa's Warmth & Magic">
+          <span class="light-label">MAGIC</span>
+          <div class="light-bar-bg">
+            <div id="hud-light-fill" class="light-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="hud-level-badge" class="level-badge">Night 1 • Pinewood Village</div>
+        <div id="hud-timer" class="hud-timer">00:00.0</div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-touch-toggle" class="hud-btn" title="Toggle On-Screen Controls" aria-label="Toggle On-Screen Controls">🎮</button>
+        <button id="btn-audio" class="hud-btn" title="Toggle Audio (M)" aria-label="Toggle Audio">🔊</button>
+        <button id="btn-pause" class="hud-btn" title="Pause (P)" aria-label="Pause">⏸</button>
+      </div>
+    </div>
+
+    <!-- Interactive Prompt (e.g. Near Chimney or Sleigh) -->
+    <div id="context-prompt" class="context-prompt hidden">Press <kbd>F</kbd> or <kbd>Click</kbd> to Drop Gift!</div>
+
+    <!-- Toast Banner -->
+    <div id="toast-banner" class="toast-banner hidden"></div>
+
+    <!-- On-Screen Touch Controls -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-left">
+        <div class="pad-cross">
+          <button class="pad-btn pad-up" data-action="forward" aria-label="Forward">▲</button>
+          <div class="pad-mid">
+            <button class="pad-btn pad-left" data-action="left" aria-label="Left">◀</button>
+            <button class="pad-btn pad-right" data-action="right" aria-label="Right">▶</button>
+          </div>
+          <button class="pad-btn pad-down" data-action="backward" aria-label="Backward">▼</button>
+        </div>
+      </div>
+      <div class="touch-right">
+        <button class="action-btn btn-gift" data-action="gift" aria-label="Deliver Gift">
+          <span class="btn-glyph">🎁</span>
+          <span class="btn-sub">GIFT</span>
+        </button>
+        <button class="action-btn btn-dash" data-action="dash" aria-label="Dash">
+          <span class="btn-glyph">💨</span>
+          <span class="btn-sub">DASH</span>
+        </button>
+        <button class="action-btn btn-jump" data-action="jump" aria-label="Jump">
+          <span class="btn-glyph">▲</span>
+          <span class="btn-sub">JUMP</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Title Overlay -->
+    <div id="overlay-title" class="overlay">
+      <div class="panel panel-title">
+        <div class="crest-badge">3D PBR WINTER VILLAGE</div>
+        <h1 class="game-title">Santa's 3D Village Delivery</h1>
+        <p class="game-subtitle">
+          Explore a 3D snow-covered village with real-time shadows and warm cottage lights.
+          Climb onto rooftops via snow ramps, crates, and bounce drums, drop presents down every chimney, and return to your Sleigh!
+        </p>
+
+        <div class="level-select-grid" id="level-select-grid"></div>
+
+        <div class="controls-card">
+          <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Arrows: Move</div>
+          <div><kbd>Mouse Drag</kbd> / <kbd>Q</kbd><kbd>E</kbd>: Rotate Camera</div>
+          <div><kbd>Space</kbd>: Jump &amp; Double Jump</div>
+          <div><kbd>Shift</kbd>: Sleigh Dash • <kbd>F</kbd> / <kbd>G</kbd>: Drop Gift &amp; Freeze Foes</div>
+        </div>
+
+        <div class="panel-actions">
+          <button id="btn-play-start" class="primary-btn">Start 3D Delivery</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="overlay-pause" class="overlay hidden">
+      <div class="panel">
+        <h2>Delivery Paused</h2>
+        <p class="panel-desc">Warm up by the glowing cottage lights.</p>
+        <div class="panel-actions">
+          <button id="btn-resume" class="primary-btn">Resume</button>
+          <button id="btn-restart" class="secondary-btn">Restart Night</button>
+          <button id="btn-menu" class="secondary-btn">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- End Overlay -->
+    <div id="overlay-end" class="overlay hidden">
+      <div class="panel">
+        <div id="end-badge" class="crest-badge">DELIVERY COMPLETE</div>
+        <h2 id="end-title">Night Complete!</h2>
+        <p id="end-desc" class="panel-desc"></p>
+        <div class="end-stats" id="end-stats"></div>
+        <div class="panel-actions">
+          <button id="btn-next-level" class="primary-btn">Next Night</button>
+          <button id="btn-retry-level" class="secondary-btn">Play Again</button>
+          <button id="btn-end-menu" class="secondary-btn">Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="vendor/three.min.js"></script>
+  <script defer src="src/audio.js"></script>
+  <script defer src="src/textures.js"></script>
+  <script defer src="src/world.js"></script>
+  <script defer src="src/game.js"></script>
+</body>
+</html>
